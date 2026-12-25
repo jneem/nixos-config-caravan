@@ -9,13 +9,13 @@ let keys = import ../ssh-keys.nix; in
       ./navidrome.nix
       ./backup.nix
       ./fan.nix
+      ./immich.nix
       ./wg.nix
       ../common.nix
       ../../users/jneeman.nix
     ];
 
   boot = {
-    initrd.systemd.enable = true;
     loader.systemd-boot.enable = true;
     loader.systemd-boot.configurationLimit = 4;
     kernelPackages = pkgs.linuxPackagesFor pkgs.linux_latest;
@@ -66,10 +66,12 @@ let keys = import ../ssh-keys.nix; in
     settings.PasswordAuthentication = false;
   };
   services.avahi.enable = true;
-  services.avahi.publish.enable = true;
-  services.avahi.publish.domain = true;
-  services.avahi.publish.addresses = true;
-  services.avahi.publish.workstation = true;
+  services.avahi.settings.publish = {
+    disable-publishing = false;
+    publish-addresses = true;
+    publish-workstation = true;
+    publish-domain = true;
+  };
   services.avahi.nssmdns4 = true;
 
   # Idle the hard disks after 5 minutes
